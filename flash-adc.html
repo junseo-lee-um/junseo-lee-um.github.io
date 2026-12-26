@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3-bit flash ADC: Junseo Lee</title>
+<meta name="description" content="A 3-bit flash ADC built on a breadboard, measured, and debugged by Junseo Lee.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='4' width='3' height='24' fill='%23e0312f'/><rect x='6' y='4' width='3' height='24' fill='%23e0312f'/><rect x='10' y='4' width='3' height='24' fill='%23f0bf00'/><rect x='14' y='4' width='3' height='24' fill='%23f0bf00'/><rect x='18' y='4' width='3' height='24' fill='%23f0bf00'/><rect x='22' y='4' width='3' height='24' fill='%232f9e44'/><rect x='26' y='4' width='3' height='24' fill='%232f9e44'/></svg>">
+<meta property="og:title" content="3-bit flash ADC: Junseo Lee"><meta property="og:description" content="A 3-bit flash ADC built on a breadboard, measured, and debugged by Junseo Lee."><meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="name" href="index.html"><span class="mark" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="g"></i><i class="g"></i></span>Junseo Lee</a><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="index.html#contact">Contact</a></div></header>
+<main class="wrap article">
+<h1>3-Bit Flash ADC: Design, Characterization, and Validation</h1>
+<p class="lead">I built an analog-to-digital converter on a breadboard and measured its accuracy. Then I found that a display I had added was making it less accurate.</p>
+<div class="links"><a href="assets/flash-adc-summary.pdf">3-page summary (PDF)</a><a href="assets/flash-adc-full-report.pdf">Full 21-page report (PDF)</a></div>
+
+<h2>How it works</h2>
+<div class="pair">
+<div>
+<p>A flash ADC works like a ruler for voltage. Eight equal resistors divide a 3.3 V supply into seven evenly spaced marks, about 0.41 V apart.</p>
+<p>Seven comparators, one per mark, each answer one question: is the input above my mark? A Raspberry Pi Pico counts the "yes" answers, which gives a number from 0 to 7.</p>
+<p>Before building, I simulated the resistor ladder in LTspice. The real marks came within 4 mV, about 1% of a step.</p>
+</div>
+<figure style="margin-top:0"><img src="assets/breadboard-labeled.jpg" width="1440" height="1704" alt="Labeled breadboard: comparators, Raspberry Pi Pico, 10 kilohm pull-ups, input potentiometer, resistor ladder and LED bar"><figcaption>The finished circuit with all seven LEDs lit, so the output is 7.</figcaption></figure>
+</div>
+
+<h2>What I measured</h2>
+<div class="scroll"><table>
+<thead><tr><th>Question</th><th>Result</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Does every output appear, in order?</td><td>Yes, up and down</td><td>If not, the computer gets wrong numbers.</td></tr>
+<tr><td>Are the steps equal in size?</td><td>Within 1.4% of ideal (DNL within ±0.014 LSB)</td><td>Uneven steps make equal voltage changes read differently.</td></tr>
+<tr><td>What causes the remaining error?</td><td>Mostly the resistors</td><td>It shows what to improve first.</td></tr>
+<tr><td>How large is the random noise?</td><td>0.25 mV RMS</td><td>It limits the smallest change an ADC can detect. Here it is 1/1600 of a step.</td></tr>
+</tbody></table></div>
+
+<h2>The hard problem</h2>
+<p>With the LED display connected, every output still appeared in the right order. But when I measured the marks again, all seven had moved down, the highest by 34.5 mV. That is enough to make an input of 2.850 V read 7 instead of 6.</p>
+<div class="pair">
+<div>
+<p>I checked one thing at a time:</p>
+<ol>
+<li>With the display connected but no LEDs lit, everything was within 2 mV of normal.</li>
+<li>The error grew as more LEDs lit, which pointed to their current.</li>
+<li>With all seven lit, the 3.3 V supply had fallen from 3.271 V to 3.218 V, and every mark had dropped with it.</li>
+</ol>
+<p>The LEDs and the reference resistors shared one supply. When the supply drops, the whole ruler shrinks. A calculation based on the LED current matched all seven measurements within 3 mV.</p>
+<p>I put the display on a removable jumper. With the display disconnected, the top mark returned to within 2.5 mV. The permanent fix is to give the reference its own supply.</p>
+</div>
+<figure style="margin-top:0"><img src="assets/threshold-shift.png" width="960" height="740" alt="Chart: the drop grows from 2.9 mV at mark 1 to 34.5 mV at mark 7, and the calculation follows it"><figcaption>How far each mark dropped with the LEDs connected.</figcaption></figure>
+</div>
+
+<h2>Seeing the noise</h2>
+<div class="pair">
+<figure style="margin-top:0"><video controls muted loop playsinline preload="none" poster="assets/led-threshold.jpg" width="720" height="1280" style="max-height:34rem;width:auto"><source src="assets/led-threshold.mp4" type="video/mp4"></video><figcaption>As I turn the input past a mark, the second LED fades in and out.</figcaption></figure>
+<div>
+<p>Near a mark, an LED looks dim instead of on or off. The comparator is flipping faster than the eye can follow, because tiny random changes in the voltage keep pushing the input above and below the mark.</p>
+<p>To measure it, I held the input at several voltages around the lowest mark, took 5,000 readings at each, and recorded how often the input read as above. The gap from the 50% point to the 84% point is the noise: 0.25 mV.</p>
+<figure><img src="assets/s-curve.png" width="940" height="620" alt="S-curve with the 50 and 84 percent points marked, 0.25 mV apart"><figcaption>Two runs, with the display disconnected. The marked gap is for run 1.</figcaption></figure>
+</div>
+</div>
+
+<h2>What I learned</h2>
+<ul>
+<li><strong>Correct outputs do not prove accuracy.</strong> I found the problem only by measuring every mark again.</li>
+<li><strong>A small addition can disturb the reference.</strong> Next time I will check what shares the supply before adding anything.</li>
+<li><strong>Noise did not matter here, but resistor error did.</strong> Each step is 409 mV, far larger than 0.25 mV of noise.</li>
+</ul>
+
+<h2>Schematic</h2>
+<figure><img src="assets/schematic.png" style="max-width:34rem;width:100%" alt="Schematic: resistor ladder, seven comparators, pull-ups, and LEDs on the shared 3.3 V line"><figcaption>The final circuit. Red marks the 3.3 V supply shared by the reference and the LEDs.</figcaption></figure>
+</main>
+<footer><div class="wrap"><p><a href="index.html">Back to all projects</a></p></div></footer>
+</body></html>

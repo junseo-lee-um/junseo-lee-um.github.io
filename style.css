@@ -1,0 +1,67 @@
+@font-face{font-family:Archivo;src:url(assets/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--board:#fff;--rail:#eceff3;--ink:#1a2433;--soft:#566173;--red:#c3272b;--blue:#1f4fa3;--off:#cfd5dd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--board);color:var(--ink);font:400 1.0625rem/1.6 Archivo,Helvetica,Arial,sans-serif}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+a{color:var(--blue);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,h3{line-height:1.12;margin:0;font-stretch:112%;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5.6vw,4rem);font-weight:750;max-width:17ch}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:680}
+p{margin:0 0 1rem;max-width:66ch}
+img,video{display:block;max-width:100%;height:auto}
+/* top bar: the two supply rails of a breadboard */
+.top{border-bottom:2px solid var(--red);position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--blue)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;align-items:baseline;padding-top:1rem;padding-bottom:.9rem}
+.top .wrap{align-items:center}
+.top .name{display:flex;align-items:center;gap:.7rem;font-size:1.25rem;font-weight:780;font-stretch:118%;letter-spacing:-.01em;margin-right:auto;color:var(--ink);text-decoration:none}
+/* logo: the seven LEDs. On the home page it follows the ADC below */
+.mark{display:flex;gap:2px}.mark i{width:5px;height:1.5rem;transition:background .08s}
+.hero{padding-top:4rem;padding-bottom:3rem}
+h1.big{font-size:clamp(2.3rem,6vw,4.4rem);font-weight:800;font-stretch:122%;letter-spacing:-.03em;line-height:1;max-width:none;margin-left:-.04em;white-space:nowrap}
+.claim{font-size:clamp(1.25rem,2.3vw,1.65rem);font-weight:560;line-height:1.25;letter-spacing:-.01em;margin:1rem 0 0;max-width:none;text-wrap:balance}
+.hero .lead{font-size:1.2rem;margin-top:1.3rem;max-width:56ch}
+/* working ADC */
+.adc{background:var(--rail);padding:1.6rem 0 1.8rem}
+.adc-grid{display:grid;grid-template-columns:minmax(0,1fr) 10rem;gap:1rem 2.5rem;align-items:end}
+.adc h2{font-size:1.2rem;letter-spacing:0}
+.segs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:1.1rem 0 1.5rem}
+.segs i{height:3.4rem;transition:background .08s}
+i.r{background:#e0312f}i.y{background:#f0bf00}i.g{background:#2f9e44}i.off{background:var(--off)}
+.code{font-size:7.5rem;line-height:.8;font-weight:760;font-stretch:100%;font-variant-numeric:tabular-nums;text-align:right}
+.code small{display:block;font-size:1rem;font-weight:450;line-height:1.4;margin-top:.9rem;letter-spacing:0}
+.slide{position:relative;padding-bottom:1.6rem}
+.slide input{width:100%;margin:0;height:2rem;accent-color:var(--blue);display:block}
+.marks{position:absolute;left:8px;right:8px;top:2rem;height:1.6rem}
+.marks b{position:absolute;width:2px;height:.7rem;background:var(--ink);transform:translateX(-1px);transition:left .25s}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem 1.6rem;align-items:center;margin-top:.4rem}
+.controls label{display:flex;gap:.55rem;align-items:center;cursor:pointer}
+.controls input{width:1.15rem;height:1.15rem;accent-color:var(--red)}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--board);border:1.5px solid var(--ink);border-radius:3px;padding:.35rem .9rem;cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+.say{margin:1rem 0 0;min-height:3.2em}
+/* projects */
+section{padding:4rem 0 0}
+.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.5rem;align-items:start;margin-top:1.8rem}
+.feature h3{font-size:1.7rem;margin-bottom:.9rem}
+.links{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;font-weight:600}
+.entry{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:.4rem 2.5rem;padding:1.6rem 0;border-top:1px solid var(--off)}
+.entry .when{color:var(--soft);margin:.3rem 0 0}
+.entries{margin-top:1.8rem}
+footer{margin-top:5rem;border-top:2px solid var(--blue);padding:2rem 0 3rem}
+/* project page */
+.article{padding-top:3rem}
+.article h1{font-size:clamp(1.9rem,4.4vw,3.1rem);max-width:24ch}
+.article h2{margin:3.5rem 0 1rem}
+.article .lead{font-size:1.2rem;margin-top:1.2rem}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem;align-items:start}
+figure{margin:1.5rem 0}figcaption{color:var(--soft);font-size:.95rem;margin-top:.6rem;max-width:60ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{text-align:left;padding:.6rem 1rem .6rem 0;border-bottom:1px solid var(--off);vertical-align:top}
+ol,ul{padding-left:1.3rem;max-width:66ch}li{margin-bottom:.6rem}
+@media(max-width:46rem){.top .wrap{gap:.3rem 1.1rem}.top .name{width:100%}.adc-grid{margin-top:1.2rem}.hero{padding-top:2.5rem}.adc-grid,.feature,.pair,.entry{grid-template-columns:minmax(0,1fr)}.code{text-align:left;font-size:5rem;order:-1}.code small{display:inline-block;margin:0 0 0 .8rem}.segs i{height:2.4rem}section{padding-top:3rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junseo Lee: circuits, built and measured</title>
+<meta name="description" content="Junseo Lee, electrical engineering student at the University of Michigan. Analog and mixed-signal projects, built and measured.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='4' width='3' height='24' fill='%23e0312f'/><rect x='6' y='4' width='3' height='24' fill='%23e0312f'/><rect x='10' y='4' width='3' height='24' fill='%23f0bf00'/><rect x='14' y='4' width='3' height='24' fill='%23f0bf00'/><rect x='18' y='4' width='3' height='24' fill='%23f0bf00'/><rect x='22' y='4' width='3' height='24' fill='%232f9e44'/><rect x='26' y='4' width='3' height='24' fill='%232f9e44'/></svg>">
+<meta property="og:title" content="Junseo Lee: circuits, built and measured"><meta property="og:description" content="Junseo Lee, electrical engineering student at the University of Michigan. Analog and mixed-signal projects, built and measured."><meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="name" href="index.html"><span class="mark" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="g"></i><i class="g"></i></span>Junseo Lee</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div></header>
+<main>
+<div class="wrap hero">
+<h1 class="big">Junseo Lee</h1>
+<p class="claim">I build circuits, then measure how far off they are.</p>
+<p class="lead">I'm an electrical engineering student at the University of Michigan, working toward analog and mixed-signal design. If I really understand a spec, I should know how to test it, step by step.</p>
+</div>
+
+<div class="adc" aria-labelledby="adc-title"><div class="wrap">
+<h2 id="adc-title">My 3-bit ADC, running on the thresholds I measured</h2>
+<div class="adc-grid">
+<div>
+<div class="segs" id="segs" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="g"></i><i class="g"></i></div>
+<label for="vin">Input voltage: <strong id="v">1.500 V</strong></label>
+<div class="slide"><input id="vin" type="range" min="0" max="3.271" step="0.001" value="1.5"><div class="marks" id="marks" aria-hidden="true"></div></div>
+<div class="controls"><label><input type="checkbox" id="led">Connect the LED display to the same supply</label><button id="try" type="button">Set input to 2.850 V</button></div>
+</div>
+<div class="code" aria-live="polite"><span id="code">3</span><small id="bin">011 in binary</small></div>
+</div>
+<p class="say" id="say"></p>
+</div></div>
+
+<section id="projects"><div class="wrap">
+<h2>Projects</h2>
+<article class="feature">
+<a href="flash-adc.html"><img src="assets/breadboard.jpg" width="720" height="822" alt="Breadboard flash ADC with all seven LEDs lit"></a>
+<div>
+<h3>3-bit flash ADC on a breadboard</h3>
+<p>An analog-to-digital converter turns a voltage into a number. I built one from eight resistors, seven comparators and a Raspberry Pi Pico, and every step came out within 1.4% of its ideal size.</p>
+<p>Then I added an LED display. Every output still appeared in the right order, but when I measured again, the thresholds had moved by up to 34.5 mV. The LEDs and the reference were sharing one supply.</p>
+<div class="links"><a href="flash-adc.html">Read how I found it</a><a href="assets/flash-adc-summary.pdf">3-page summary (PDF)</a></div>
+</div>
+</article>
+<div class="entries">
+<div class="entry"><div><h3>12-bit SAR ADC on my own PCB</h3><p class="when">Next</p></div><p>A higher-resolution converter on a circuit board I design myself. I plan to measure its DC and AC specs, effective resolution and noise, then compare it with a commercial ADC.</p></div>
+</div>
+</div></section>
+
+<section id="experience"><div class="wrap">
+<h2>Experience</h2>
+<div class="entries">
+<div class="entry"><div><h3>Autosilicon</h3><p class="when">Electrical engineering intern, summer 2026</p></div><p>Derived an equation that predicts the effective resolution of a sigma-delta ADC signal chain from its datasheet parameters, and built a MATLAB tool that shows which stage limits it.</p></div>
+<div class="entry"><div><h3>University of Michigan Battery Lab</h3><p class="when">Undergraduate research assistant, 2024</p></div><p>Processed battery impedance data and fitted circuit models to track aging. Acknowledged in a 2025 eTransportation paper. Trained a neural network to estimate impedance from ordinary voltage measurements.</p></div>
+<div class="entry"><div><h3>SPARK Electric Racing</h3><p class="when">Low-voltage systems technician, 2024</p></div><p>Crimped connectors, routed wiring and assembled low-voltage harnesses for an electric superbike.</p></div>
+</div>
+</div></section>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><p style="margin-top:1rem"><a href="mailto:junseo@umich.edu">junseo@umich.edu</a><br><a href="https://www.linkedin.com/in/junseo-lee-um/">LinkedIn</a></p></div></footer>
+<script>
+// Thresholds measured on the breadboard, Nov 25 2026 (volts), without and with the LED display connected
+const OFF=[.4079,.815,1.226,1.636,2.044,2.4535,2.864], ON=[.4051,.812,1.220,1.624,2.026,2.4305,2.8295], MAX=3.271;
+const $=id=>document.getElementById(id), segs=[...$('segs').children], mark=[...document.querySelectorAll('.mark i')];
+$('marks').innerHTML=OFF.map(()=>'<b></b>').join('');
+const count=(v,t)=>t.filter(x=>v>x).length;
+function draw(){
+  const v=+$('vin').value, led=$('led').checked, t=led?ON:OFF, c=count(v,t), good=count(v,OFF);
+  [segs,mark].forEach(g=>g.forEach((s,i)=>s.classList.toggle('off',i>=c)));
+  [...$('marks').children].forEach((m,i)=>m.style.left=t[i]/MAX*100+'%');
+  $('v').textContent=v.toFixed(3)+' V'; $('code').textContent=c; $('bin').textContent=c.toString(2).padStart(3,'0')+' in binary';
+  $('say').textContent = led
+    ? (c!==good ? `Wrong answer. With the display connected this reads ${c}, but it should read ${good}. The LED current pulled the supply down and moved the thresholds.`
+                : 'The display is connected, so every threshold has dropped slightly. Most inputs still read correctly, which is why the fault was easy to miss. Try 2.850 V.')
+    : 'Drag the input. Each tick below the slider is a threshold: pass it, and one more segment lights.';
+}
+$('vin').oninput=$('led').onchange=draw; $('try').onclick=()=>{$('vin').value=2.85;draw()}; draw();
+</script>
+</body></html>
